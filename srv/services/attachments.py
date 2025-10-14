@@ -1,0 +1,57 @@
+import hashlib
+import psycopg2, psycopg2.extras
+from fastapi import HTTPException, UploadFile
+from ..db import get_dsn
+from ..schemas.attachments import AttachmentOut
+
+MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+ALLOWED_MIME_PREFIXES = ("image/", "application/pdf")
+
+def save_attachment_for_item(item_id: str, file: UploadFile, user_id: str) -> AttachmentOut:
+    content = file.file.read()
+    if not content:
+        raise HTTPException(400, "Empty file")
+    if len(content) > MAX_BYTES:
+        raise HTTPException(413, f"File too large (>{MAX_BYTES} bytes)")
+
+    mime = file.content_type or "application/octet-stream"
+    if not mime.startswith(ALLOWED_MIME_PREFIXES):
+        raise HTTPException(415, f"Unsupported media type: {mime}")
+
+    size = len(content)
+    sha = hashlib.sha256(content).hexdigest()
+
+    SQL = """
+    WITH ins AS (
+      INSERT INTO attachment (item_id, mime_type, bytes, size_bytes, sha256_hex)
+      SELECT i.id, %s, %s, %s, %s
+      FROM audit_item i
+      JOIN audit a ON a.id = i.audit_id
+      WHERE i.id = %s AND a.owner_id = %s
+      ON CONFLICT (item_id, sha256_hex, size_bytes) DO NOTHING
+      RETURNING id, mime_type, size_bytes, sha256_hex, created_at
+    )
+    SELECT * FROM ins
+    """
+
+    conn = psycopg2.connect(get_dsn())
+    try:
+        with conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
+                cur.execute(SQL, (mime, psycopg2.Binary(content), size, sha, item_id, user_id))
+                row = cur.fetchone()
+                if row:
+                    return AttachmentOut(**dict(row))
+
+                # sprawdź czy item jest „mój”
+                cur.execute("""
+                  SELECT 1
+                  FROM audit_item i JOIN audit a ON a.id = i.audit_id
+                  WHERE i.id = %s AND a.owner_id = %s
+                """, (item_id, user_id))
+                if not cur.fetchone():
+                    raise HTTPException(404, "Item not found or not owned by user")
+
+                raise HTTPException(409, "Duplicate attachment for this item")
+    finally:
+        conn.close()
