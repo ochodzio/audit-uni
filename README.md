@@ -1,2 +1,5 @@
-# audit-uni
-App for creating security audit in Poland.
+# Audit Backend (srv/) + DB Migrations (db/)
+
+## Quick start (Docker)
+```bash
+docker compose up --build
