@@ -1,8 +1,39 @@
+from schemas.attachments import AttachmentUpdate
+# PATCH service for updating attachment
+def update_attachment_svc(attachment_id: str, patch: AttachmentUpdate, user_id: str):
+    fields = []
+    values = []
+    for field, value in patch.dict(exclude_unset=True).items():
+        fields.append(f"{field} = %s")
+        values.append(value)
+    if not fields:
+        return None
+    q = f"""
+        UPDATE attachment SET {', '.join(fields)}
+        WHERE id = %s AND EXISTS (
+            SELECT 1 FROM audit_item i JOIN audit a ON i.audit_id = a.id
+            WHERE i.id = attachment.item_id AND a.owner_id = %s
+        )
+        RETURNING id, mime_type, size_bytes, sha256_hex, created_at
+    """
+    values.extend([attachment_id, user_id])
+    import psycopg2, psycopg2.extras
+    from db import get_dsn
+    conn = psycopg2.connect(get_dsn())
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
+            cur.execute(q, tuple(values))
+            row = cur.fetchone()
+            conn.commit()
+            from schemas.attachments import AttachmentOut
+            return AttachmentOut(**dict(row)) if row else None
+    finally:
+        conn.close()
 import hashlib
 import psycopg2, psycopg2.extras
 from fastapi import HTTPException, UploadFile
-from ..db import get_dsn
-from ..schemas.attachments import AttachmentOut
+from db import get_dsn
+from schemas.attachments import AttachmentOut
 
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 ALLOWED_MIME_PREFIXES = ("image/", "application/pdf")

@@ -1,6 +1,3 @@
-- =========================
---  USERS
--- =========================
 CREATE TABLE IF NOT EXISTS app_user (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email         citext NOT NULL UNIQUE,

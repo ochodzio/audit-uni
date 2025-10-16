@@ -1,7 +1,16 @@
-from fastapi import APIRouter, UploadFile, File, Depends
-from ..auth.deps import get_current_user
-from ..schemas.attachments import AttachmentOut
-from ..services.attachments import save_attachment_for_item
+from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
+from auth.deps import get_current_user
+from schemas.attachments import AttachmentOut, AttachmentUpdate
+from services.attachments import save_attachment_for_item, update_attachment_svc
+
+# PATCH endpoint to update attachment
+@router.patch("/attachments/{attachment_id}", response_model=AttachmentOut)
+def update_attachment(attachment_id: str, patch: AttachmentUpdate, user_id: str = Depends(get_current_user)):
+    updated = update_attachment_svc(attachment_id, patch, user_id)
+    if not updated:
+        raise HTTPException(404, "Not found")
+    return updated
+
 
 router = APIRouter(prefix="/items", tags=["attachments"])
 

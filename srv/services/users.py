@@ -1,7 +1,7 @@
 import psycopg2, psycopg2.extras
 from typing import Optional
-from ..db import get_dsn
-from ..auth.security import hash_password, verify_password
+from db import get_dsn
+from auth.security import hash_password, verify_password
 
 def create_user(email: str, password: str) -> str:
     pw = hash_password(password)

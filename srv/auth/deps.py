@@ -1,6 +1,6 @@
 from fastapi import Depends, HTTPException, Header
 from typing import Optional
-from .security import decode_token
+from auth.security import decode_token
 
 def get_current_user(authorization: Optional[str] = Header(None)) -> str:
     # oczekuje "Authorization: Bearer <token>"
