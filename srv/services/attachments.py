@@ -1,4 +1,13 @@
 from schemas.attachments import AttachmentUpdate
+import hashlib
+import psycopg2, psycopg2.extras
+from fastapi import HTTPException, UploadFile
+from db import get_dsn
+from schemas.attachments import AttachmentOut
+
+MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+ALLOWED_MIME_PREFIXES = ("image/", "application/pdf")
+
 # PATCH service for updating attachment
 def update_attachment_svc(attachment_id: str, patch: AttachmentUpdate, user_id: str):
     fields = []
@@ -29,14 +38,7 @@ def update_attachment_svc(attachment_id: str, patch: AttachmentUpdate, user_id: 
             return AttachmentOut(**dict(row)) if row else None
     finally:
         conn.close()
-import hashlib
-import psycopg2, psycopg2.extras
-from fastapi import HTTPException, UploadFile
-from db import get_dsn
-from schemas.attachments import AttachmentOut
 
-MAX_BYTES = 10 * 1024 * 1024  # 10 MB
-ALLOWED_MIME_PREFIXES = ("image/", "application/pdf")
 
 def save_attachment_for_item(item_id: str, file: UploadFile, user_id: str) -> AttachmentOut:
     content = file.file.read()

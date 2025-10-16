@@ -3,6 +3,7 @@ from auth.deps import get_current_user
 from schemas.attachments import AttachmentOut, AttachmentUpdate
 from services.attachments import save_attachment_for_item, update_attachment_svc
 
+router = APIRouter(prefix="/items", tags=["attachments"])
 # PATCH endpoint to update attachment
 @router.patch("/attachments/{attachment_id}", response_model=AttachmentOut)
 def update_attachment(attachment_id: str, patch: AttachmentUpdate, user_id: str = Depends(get_current_user)):
@@ -12,7 +13,6 @@ def update_attachment(attachment_id: str, patch: AttachmentUpdate, user_id: str 
     return updated
 
 
-router = APIRouter(prefix="/items", tags=["attachments"])
 
 @router.post("/{item_id}/attachments", response_model=AttachmentOut)
 def upload_attachment(

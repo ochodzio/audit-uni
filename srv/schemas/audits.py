@@ -1,3 +1,8 @@
+
+from pydantic import BaseModel
+from typing import Optional, List
+from datetime import datetime
+
 # Update schemas for PATCH/PUT
 class AuditUpdate(BaseModel):
     title: Optional[str] = None
@@ -11,10 +16,6 @@ class AuditItemUpdate(BaseModel):
     room_name: Optional[str] = None
     question: Optional[str] = None
     answer: Optional[str] = None
-
-from pydantic import BaseModel
-from typing import Optional, List
-from datetime import datetime
 
 class AuditItem(BaseModel):
     id: str

@@ -1,10 +1,10 @@
 # Update schema for PATCH
 from typing import Optional
-
-class AttachmentUpdate(BaseModel):
-    mime_type: Optional[str] = None
 from pydantic import BaseModel
 from datetime import datetime
+class AttachmentUpdate(BaseModel):
+    mime_type: Optional[str] = None
+
 
 class AttachmentOut(BaseModel):
     id: str

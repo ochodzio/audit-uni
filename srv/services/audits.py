@@ -1,4 +1,8 @@
 from schemas.audits import AuditUpdate, AuditItemUpdate
+import psycopg2, psycopg2.extras
+from typing import List, Optional
+from datetime import datetime
+from schemas.audits import AuditListItem, AuditHeader, AuditCreate, AuditItem, AuditItemCreate
 # Update an audit
 def update_audit_svc(audit_id: str, audit: AuditUpdate, user_id: str):
     fields = []
@@ -52,10 +56,7 @@ def update_audit_item_svc(audit_id: str, item_id: str, item: AuditItemUpdate, us
             return AuditItem(**dict(row)) if row else None
     finally:
         conn.close()
-import psycopg2, psycopg2.extras
-from typing import List, Optional
-from datetime import datetime
-from schemas.audits import AuditListItem, AuditHeader, AuditCreate, AuditItem, AuditItemCreate
+
 # List audit items for an audit
 def list_audit_items_svc(audit_id: str, user_id: str):
     q = '''

@@ -4,6 +4,10 @@ from auth.deps import get_current_user
 from typing import List, Optional
 from datetime import datetime
 from schemas.audits import AuditListItem, AuditHeader, AuditCreate, AuditItem, AuditItemCreate, AuditUpdate, AuditItemUpdate
+from services.audits import list_audits_svc, get_audit_svc, create_audit_svc, list_audit_items_svc, get_audit_item_svc, create_audit_item_svc, update_audit_svc, update_audit_item_svc
+
+router = APIRouter(prefix="/audits", tags=["audits"])
+
 # Update an audit
 @router.patch("/{audit_id}", response_model=AuditHeader)
 def update_audit(audit_id: str, audit: AuditUpdate, user_id: str = Depends(get_current_user)):
@@ -19,10 +23,6 @@ def update_audit_item(audit_id: str, item_id: str, item: AuditItemUpdate, user_i
     if not updated:
         raise HTTPException(404, "Not found")
     return updated
-from services.audits import list_audits_svc, get_audit_svc, create_audit_svc, list_audit_items_svc, get_audit_item_svc, create_audit_item_svc, update_audit_svc, update_audit_item_svc
-
-
-router = APIRouter(prefix="/audits", tags=["audits"])
 
 # List all items for an audit
 @router.get("/{audit_id}/items", response_model=List[AuditItem])
