@@ -42,7 +42,7 @@ CREATE INDEX IF NOT EXISTS audit_owner_idx       ON audit (owner_id);
 -- Opcjonalne indeksy do wyszukiwania:
 -- CREATE INDEX IF NOT EXISTS audit_title_trgm    ON audit USING gin (title gin_trgm_ops);
 -- CREATE INDEX IF NOT EXISTS audit_location_trgm ON audit USING gin (location gin_trgm_ops);
-
+--TODO audit_room table where there will be rooms for audits, alter audit_item to refernce it by room_id
 -- =========================
 --  AUDIT ITEMS (pozycje)
 -- =========================
@@ -58,7 +58,8 @@ CREATE INDEX IF NOT EXISTS audit_item_audit_id_idx ON audit_item (audit_id);
 -- (opcjonalnie) wymuś unikalność numeru strony w ramach jednego audytu:
 -- ALTER TABLE audit_item ADD CONSTRAINT audit_item_unique_page
 --   UNIQUE NULLS NOT DISTINCT (audit_id, page);
-
+--TODO add table questions for predefined questions, alter audit_item to reference it by question_id
+--TODO add result table refering audit_id with generated result calculated by chatgpt 
 -- =========================
 --  ATTACHMENTS (binarnie, nie base64)
 -- =========================

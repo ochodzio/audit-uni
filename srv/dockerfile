@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.11-slim AS base
 
 WORKDIR /app
 
@@ -7,6 +7,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-ENV PYTHONUNBUFFERED=1
 
+# Test stage: installs pytest and runs tests during build to gate the image
+FROM base AS test
+RUN pip install --no-cache-dir pytest httpx
+RUN pytest -q
+
+
+# Runtime stage: slim image without test tooling
+FROM base AS runtime
+ENV PYTHONUNBUFFERED=1
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
