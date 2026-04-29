@@ -1,0 +1,7 @@
+{
+  "username": "user1@example.com",
+  "password": "StrongPassword123!"
+}
+// Use as POST /auth/login payload. The returned token should be used as a Bearer token in the Authorization header for all subsequent requests.
+// Example header:
+// Authorization: Bearer <access_token>
