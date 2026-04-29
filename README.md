@@ -1,19 +1,16 @@
-# Audit Backend (srv/) + DB Migrations (db/)
+# audit_application
 
-## Quick start (Docker)
-```bash
-docker compose up --build
-```
+A new Flutter project.
 
-## Running Tests (Docker)
+## Getting Started
 
-- One-shot build-gated tests (fail build if tests fail):
-  - Build the test stage: `docker build --target test -t audit-api:test ./srv`
-  - Or via Compose service: `docker compose build api-tests`
+This project is a starting point for a Flutter application.
 
-- Local dev loop (no rebuild, live code mount):
-  - `docker compose run --rm api-tests`
+A few resources to get you started if this is your first Flutter project:
 
-- CI suggestion:
-  - `docker compose build api-tests`  # runs tests during build
-  - `docker compose build api`        # build runtime image only if tests pass
+- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.

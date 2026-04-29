@@ -1,0 +1,4 @@
+{
+  "Authorization": "Bearer <access_token>"
+}
+// Use this as a header for all authenticated requests (except login/register).
